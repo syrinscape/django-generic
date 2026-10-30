@@ -10,12 +10,7 @@ except ImportError:
     from django.db.models.loading import get_model, get_models
 from django.utils.translation import ugettext_lazy as _
 
-try:
-    # Prevent deprecation warnings on Django >= 1.4
-    from django.conf.urls import patterns, url
-except ImportError:
-    # For compatibility with Django <= 1.3
-    from django.conf.urls.defaults import patterns, url
+from django.conf.urls import url
 
 from ...utils.inheritance import get_subclasses
 
@@ -164,9 +159,9 @@ class PolymorphicAdmin(admin.ModelAdmin):
         )
         for subclass in get_subclasses(self.model):
             info = subclass._meta.app_label, subclass._meta.model_name
-            urls += patterns('',
+            urls += [
                 url(change_pattern,
                     lambda *a, **k: None, # This never gets called
                     name='%s_%s_change' % info),
-            )
+            ]
         return urls

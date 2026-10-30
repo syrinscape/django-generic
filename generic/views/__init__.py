@@ -50,7 +50,7 @@ def relative_view_on_site(request, content_type_id, object_id):
     declaration (or use `relative_view_on_site_urls`):
 
     url(r'^admin/r/(?P<content_type_id>\d+)/(?P<object_id>.+)/$',
-        'generic.views.relative_view_on_site'),
+        relative_view_on_site),
 
     The code is almost entirely copied from the shortcut() view in
     django.contrib.contenttypes.views
@@ -69,5 +69,5 @@ def relative_view_on_site(request, content_type_id, object_id):
 
 relative_view_on_site_urls = url(
     r'^admin/r/(?P<content_type_id>\d+)/(?P<object_id>.+)/$',
-    'generic.views.relative_view_on_site',
+    relative_view_on_site,
 )

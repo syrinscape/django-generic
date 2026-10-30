@@ -4,7 +4,7 @@ import django
 from django import http
 from django.contrib import admin
 from django.contrib.auth.models import Group, User
-from django.conf.urls import include, patterns, url
+from django.conf.urls import include, url
 from django.test import TestCase
 from django.test.client import RequestFactory
 from django.utils.encoding import force_text
@@ -15,7 +15,7 @@ from .admin.mixins.polymorphic import PolymorphicAdmin
 from .mixins import Inheritable
 
 request_factory = RequestFactory()
-urlpatterns = patterns('', url(r'^admin/', include(admin.site.urls)))
+urlpatterns = [ url(r'^admin/', include(admin.site.urls))]
 
 @decorators.json_view
 def return_dict(request):
