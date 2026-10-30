@@ -1,5 +1,7 @@
 from __future__ import absolute_import
 
+from copy import deepcopy
+
 import hashlib
 import logging
 import re
@@ -26,8 +28,14 @@ from django.contrib.auth import authenticate
 
 logger = logging.getLogger(__name__)
 
-TEMPLATE_CONTEXT_PROCESSORS = set(settings.TEMPLATE_CONTEXT_PROCESSORS)
-TEMPLATE_CONTEXT_PROCESSORS.add('django.core.context_processors.request')
+ADMIN_TEMPLATES = deepcopy(settings.TEMPLATES)
+for template in ADMIN_TEMPLATES:
+    if template["BACKEND"] == "django.template.backends.django.DjangoTemplates":
+        options = template.setdefault("OPTIONS", {})
+        processors = list(options.get("context_processors", ()))
+        options["context_processors"] = processors
+        if "django.template.context_processors.request" not in processors:
+            processors.append("django.template.context_processors.request")
 
 def get_hash(string, length=8):
     """ Shortcut for generating short hash strings """
@@ -191,7 +199,7 @@ class TestCase(django.test.TestCase):
                     'AssertionError while testing URL: {!r}'.format(url))
                 raise
 
-    @override_settings(TEMPLATE_CONTEXT_PROCESSORS=TEMPLATE_CONTEXT_PROCESSORS)
+    @override_settings(TEMPLATES=ADMIN_TEMPLATES)
     def _test_admin(self, MODELS):
         """
         Shortcut for detecting broken admin change lists/forms.
