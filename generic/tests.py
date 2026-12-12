@@ -8,6 +8,7 @@ from django.conf.urls import url
 from django.test import TestCase
 from django.test.client import RequestFactory
 from django.utils.encoding import force_text
+from django.utils.html import conditional_escape
 from . import decorators
 from .admin.mixins.batch import BatchUpdateAdmin
 from .admin.mixins.cooking import (
@@ -17,6 +18,7 @@ from .admin.mixins.cooking import (
 )
 from .admin.widgets import ManyToManyCookedIdWidget
 from .admin.mixins.polymorphic import PolymorphicAdmin
+from .admin.mixins.related import ChangeLinkInline
 from .mixins import Inheritable
 
 request_factory = RequestFactory()
@@ -114,6 +116,20 @@ class CookedIdAdminTests(unittest.TestCase):
             'CookedIdField',
             formfield.widget.render('groups', None),
         )
+
+
+class ChangeLinkInlineTests(unittest.TestCase):
+    def test_change_link_is_safe_admin_html(self):
+        class GroupLinkInline(ChangeLinkInline):
+            model = Group
+
+        inline = GroupLinkInline(User, admin.site)
+
+        link = inline.change_link(Group(id=7))
+
+        self.assertEqual(
+            link, '<a href="/admin/auth/group/7/change/">Click to edit</a>')
+        self.assertEqual(conditional_escape(link), link)
 
 
 class BatchUpdateAdminTests(TestCase):

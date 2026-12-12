@@ -1,4 +1,7 @@
 import logging
+
+from django.utils.html import format_html
+
 logger = logging.getLogger(__name__)
 
 class ThumbnailAdminMixin(object):
@@ -42,7 +45,7 @@ class ThumbnailAdminMixin(object):
                         self.thumbnail_options)
             except Exception:
                 return ''
-            return '<img class="thumbnail" src="{0}" />'.format(thumbnail.url)
+            return format_html(
+                '<img class="thumbnail" src="{}" />', thumbnail.url)
         else:
             return ''
-    thumbnail.allow_tags = True

@@ -9,9 +9,9 @@ class ForeignKeyCookedIdWidget(ForeignKeyRawIdWidget):
     def label_for_value(self, value):
         return '' # avoid displaying normal <strong>value</strong>
 
-    def render(self, name, value, attrs=None):
+    def render(self, name, value, attrs=None, renderer=None):
         output = super(ForeignKeyCookedIdWidget, self).render(
-            name, value, attrs)
+            name, value, attrs, renderer)
         output = output.replace(
             'RawIdAdminField', 'RawIdAdminField CookedIdField')
         return mark_safe('<ul class="cooked-data"></ul>' + output)
@@ -28,9 +28,9 @@ class ManyToManyCookedIdWidget(ForeignKeyCookedIdWidget,
 
 class TabularInlineForeignKeyCookedIdWidget(ForeignKeyCookedIdWidget):
 
-    def render(self, name, value, attrs=None):
+    def render(self, name, value, attrs=None, renderer=None):
         output = super(TabularInlineForeignKeyCookedIdWidget, self).render(
-            name, value, attrs)
+            name, value, attrs, renderer)
         output = output.replace(
             'CookedIdField', 'TabularInlineCookedIdField')
 
@@ -44,9 +44,9 @@ class TabularInlineManyToManyCookedIdWidget(TabularInlineForeignKeyCookedIdWidge
 
 class StackedInlineForeignKeyCookedIdWidget(ForeignKeyCookedIdWidget):
 
-    def render(self, name, value, attrs=None):
+    def render(self, name, value, attrs=None, renderer=None):
         output = super(StackedInlineForeignKeyCookedIdWidget, self).render(
-            name, value, attrs)
+            name, value, attrs, renderer)
         output = output.replace(
             'CookedIdField', 'StackedInlineCookedIdField')
 

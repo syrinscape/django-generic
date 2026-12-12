@@ -2,6 +2,7 @@ from django import http
 from django.contrib import admin
 from django.urls import reverse
 from django.shortcuts import redirect
+from django.utils.html import format_html
 
 class ChangeLinkInline(admin.TabularInline):
     """
@@ -20,7 +21,8 @@ class ChangeLinkInline(admin.TabularInline):
     def change_link(self, obj):
         if obj.id is None:
             return self.change_link_unsaved_text
-        return '<a href="%s">%s</a>' % (
+        return format_html(
+            '<a href="{}">{}</a>',
             reverse(
                 'admin:%s_%s_change' % (
                     obj._meta.app_label,
@@ -31,7 +33,6 @@ class ChangeLinkInline(admin.TabularInline):
             ),
             self.change_link_text,
         )
-    change_link.allow_tags = True
     change_link.short_description = 'Edit'
 
 

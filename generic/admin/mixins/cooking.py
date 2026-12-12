@@ -5,7 +5,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
-from django.forms.widgets import Media, MEDIA_TYPES
+from django.forms.widgets import Media
 from django.urls import reverse
 from django.utils.encoding import force_text
 from ..widgets import (
@@ -235,10 +235,10 @@ class MediaWithInlineJS(Media):
         return super(MediaWithInlineJS, self).render_js() + [self.inline_js]
     
     def __add__(self, other):
+        merged = super(MediaWithInlineJS, self).__add__(other)
         combined = MediaWithInlineJS(inline_js=self.inline_js)
-        for name in MEDIA_TYPES:
-            getattr(combined, 'add_' + name)(getattr(self, '_' + name, None))
-            getattr(combined, 'add_' + name)(getattr(other, '_' + name, None))
+        combined._css = merged._css
+        combined._js = merged._js
         return combined
 
 class CookedSingletonFix(object):
