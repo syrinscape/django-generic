@@ -3,6 +3,7 @@ import unittest
 import django
 from django import http
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminDateWidget
 from django.contrib.auth.models import Group, User
 from django.conf.urls import url
 from django.test import TestCase
@@ -97,6 +98,15 @@ class CookedIdAdminTests(unittest.TestCase):
         model_admin = CookedGroupAdmin(Group, admin.site)
 
         self.assertIn('/admin/auth/group/add/', force_text(model_admin.media))
+
+    def test_cooked_fields_load_after_admin_jquery_with_date_fields(self):
+        site = admin.AdminSite()
+        widget = ManyToManyCookedIdWidget(User._meta.get_field("groups").remote_field, site)
+        form_media = widget.media + AdminDateWidget().media
+        scripts = (admin.ModelAdmin(User, site).media + form_media)._js
+        init = scripts.index("admin/js/jquery.init.js")
+        for name in ("cooked_id_widgets.js", "jquery.contextMenu.js"):
+            self.assertLess(init, scripts.index("generic/js/" + name))
 
     def test_cooked_relation_uses_the_relation_target(self):
         class CookedUserAdmin(CookedIdAdmin):
