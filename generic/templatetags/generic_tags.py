@@ -5,7 +5,7 @@ from django import forms
 from django import template
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
-from django.core.urlresolvers import reverse
+from django.urls import reverse
 
 try:
     from django.contrib.sites.shortcuts import get_current_site
