@@ -10,7 +10,7 @@ except ImportError:
     from django.db.models.loading import get_model, get_models
 from django.utils.translation import ugettext_lazy as _
 
-from django.conf.urls import url
+from django.urls import URLPattern
 
 from ...utils.inheritance import get_subclasses
 
@@ -155,12 +155,12 @@ class PolymorphicAdmin(admin.ModelAdmin):
         urls = super(PolymorphicAdmin, self).get_urls(*args, **kwargs)
         change_name = '%s_%s_change' % (self.opts.app_label, self.opts.model_name)
         change_pattern = next(
-            pattern.regex.pattern for pattern in urls if pattern.name == change_name
+            route.pattern for route in urls if route.name == change_name
         )
         for subclass in get_subclasses(self.model):
             info = subclass._meta.app_label, subclass._meta.model_name
             urls += [
-                url(change_pattern,
+                URLPattern(change_pattern,
                     lambda *a, **k: None, # This never gets called
                     name='%s_%s_change' % info),
             ]
