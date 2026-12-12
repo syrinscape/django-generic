@@ -6,8 +6,9 @@ from functools import wraps
 from django.conf import settings
 from django.http import HttpResponse
 from django.contrib.auth import authenticate
+from django.utils.deprecation import MiddlewareMixin
 
-class HttpAuthMiddleware(object):
+class HttpAuthMiddleware(MiddlewareMixin):
     """ Authenticate all requests """
     def process_request(self, request):
         return _http_auth_helper(request)

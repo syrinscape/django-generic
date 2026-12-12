@@ -95,6 +95,15 @@ class HttpAuthTests(unittest.TestCase):
         )
         self.assertIs(request.user, user)
 
+    def test_middleware_runs_in_new_style_middleware_chain(self):
+        request = Request("")
+        get_response = mock.Mock()
+
+        response = http_auth.HttpAuthMiddleware(get_response)(request)
+
+        self.assertEqual(response.status_code, 401)
+        get_response.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()

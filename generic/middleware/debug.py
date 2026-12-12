@@ -5,9 +5,10 @@ import re
 import sys
 
 from django.conf import settings
+from django.utils.deprecation import MiddlewareMixin
 
 
-class ConsoleExceptionMiddleware:
+class ConsoleExceptionMiddleware(MiddlewareMixin):
     """
     From http://www.djangosnippets.org/snippets/420/
     It shows the exception in the console. Useful if trying to debug an internal
@@ -22,7 +23,7 @@ class ConsoleExceptionMiddleware:
             print("################################################################")
         return None
 
-class ProfileMiddleware(object):
+class ProfileMiddleware(MiddlewareMixin):
     """
     Adapted from http://djangosnippets.org/snippets/186/
 

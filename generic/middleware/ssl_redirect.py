@@ -3,6 +3,7 @@
 from django import http
 from django.conf import settings
 from django.urls import get_callable
+from django.utils.deprecation import MiddlewareMixin
 
 def default_test(request, view_func, view_args, view_kwargs):
     """
@@ -25,7 +26,7 @@ use_ssl = get_callable(
     )
 )
 
-class SSLRedirect:
+class SSLRedirect(MiddlewareMixin):
     def process_view(self, request, view_func, view_args, view_kwargs):
         secure = use_ssl(request, view_func, view_args, view_kwargs)
         if not secure == request.is_secure():
