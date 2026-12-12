@@ -1,6 +1,7 @@
 import base64
 import importlib
 import unittest
+from unittest import mock
 
 import django
 from django.conf import settings
@@ -20,8 +21,11 @@ http_auth = importlib.import_module("generic.middleware.http_auth")
 
 
 class AnonymousUser(object):
-    def is_authenticated(self):
-        return False
+    is_authenticated = False
+
+
+class AuthenticatedUser(object):
+    is_authenticated = True
 
 
 class Request(object):
@@ -64,6 +68,32 @@ class HttpAuthTests(unittest.TestCase):
             ],
             [("alice", password)],
         )
+
+    def test_authenticated_user_is_exempt_unless_always_enabled(self):
+        request = Request("")
+        request.user = AuthenticatedUser()
+
+        with mock.patch.object(settings, "HTTP_AUTH_ALWAYS", False):
+            self.assertIsNone(http_auth._http_auth_helper(request))
+        with mock.patch.object(settings, "HTTP_AUTH_ALWAYS", True):
+            response = http_auth._http_auth_helper(request)
+        self.assertEqual(response.status_code, 401)
+
+    def test_default_auth_function_passes_request_to_backends(self):
+        request = Request("")
+        user = AuthenticatedUser()
+
+        with mock.patch.object(
+            http_auth, "authenticate", return_value=user
+        ) as authenticate:
+            self.assertTrue(
+                http_auth.default_auth_function(request, "alice", "secret")
+            )
+
+        authenticate.assert_called_once_with(
+            request, username="alice", password="secret"
+        )
+        self.assertIs(request.user, user)
 
 
 if __name__ == "__main__":

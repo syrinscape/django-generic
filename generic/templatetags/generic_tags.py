@@ -417,7 +417,7 @@ def _admin_link(tag_name, link_type, context, **kwargs):
 
         if (
             not hasattr(request, 'user') or
-            not request.user.is_authenticated() or
+            not request.user.is_authenticated or
             not request.user.is_staff
         ):
             return ''

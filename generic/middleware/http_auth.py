@@ -15,7 +15,7 @@ class HttpAuthMiddleware(object):
 
 def default_auth_function(request, username, password):
     """ Return True upon successful authentication """
-    user = authenticate(username=username, password=password)
+    user = authenticate(request, username=username, password=password)
     if user:
         request.user = user
         return True
@@ -37,7 +37,7 @@ def _http_auth_helper(request):
         return None
 
     if not getattr(settings, 'HTTP_AUTH_ALWAYS', False):
-        if request.user.is_authenticated():
+        if request.user.is_authenticated:
             return None
 
     exemption_callable = getattr(
