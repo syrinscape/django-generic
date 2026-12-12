@@ -7,7 +7,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ImproperlyConfigured
 from django.forms.widgets import Media
 from django.urls import reverse
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from ..widgets import (
     ForeignKeyCookedIdWidget,
     ManyToManyCookedIdWidget,
@@ -17,7 +17,7 @@ from ..widgets import (
     StackedInlineManyToManyCookedIdWidget,
 )
 
-from django.conf.urls import url
+from django.urls import re_path as url
 
 try:
     import json
@@ -51,7 +51,7 @@ class BaseCookedIdAdmin:
         if request.user.has_perm('%s.change_%s' % (obj._meta.app_label, obj._meta.model_name)):
             edit_url = reverse('admin:%s_%s_change' % (obj._meta.app_label,  obj._meta.model_name),  args=[obj.id])
 
-        result = {'text': force_text(obj),
+        result = {'text': force_str(obj),
                   'view_url': view_url,
                   'edit_url': edit_url
                   }

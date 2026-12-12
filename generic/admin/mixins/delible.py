@@ -1,6 +1,6 @@
 from django import http
 from django.contrib import admin
-from django.conf.urls import url
+from django.urls import re_path as url
 from django.shortcuts import get_object_or_404, redirect
 
 from ...models.delible import Delible

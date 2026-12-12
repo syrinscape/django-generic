@@ -10,7 +10,7 @@ from django.template import loader, Context
 
 try:
     # Prevent deprecation warnings on Django >= 1.4
-    from django.conf.urls import url
+    from django.urls import re_path as url
 except ImportError:
     # For compatibility with Django <= 1.3
     from django.conf.urls.defaults import url

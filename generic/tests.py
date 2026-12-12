@@ -5,10 +5,10 @@ from django import http
 from django.contrib import admin
 from django.contrib.admin.widgets import AdminDateWidget
 from django.contrib.auth.models import Group, User
-from django.conf.urls import url
+from django.urls import re_path as url
 from django.test import TestCase
 from django.test.client import RequestFactory
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from django.utils.html import conditional_escape
 from . import decorators
 from .admin.mixins.batch import BatchUpdateAdmin
@@ -97,7 +97,7 @@ class CookedIdAdminTests(unittest.TestCase):
 
         model_admin = CookedGroupAdmin(Group, admin.site)
 
-        self.assertIn('/admin/auth/group/add/', force_text(model_admin.media))
+        self.assertIn('/admin/auth/group/add/', force_str(model_admin.media))
 
     def test_cooked_fields_load_after_admin_jquery_with_date_fields(self):
         site = admin.AdminSite()

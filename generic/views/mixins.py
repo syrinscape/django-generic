@@ -8,7 +8,7 @@ try:
     from django.shortcuts import resolve_url
 except ImportError:
     from generic.utils.future import resolve_url
-from django.utils.http import urlquote
+from urllib.parse import quote as urlquote
 from django.utils.decorators import method_decorator
 
 from .exceptions import RedirectInstead
@@ -32,7 +32,7 @@ class View(django.views.generic.View):
 
     def finalize_response(self, response):
         """ Hook for any last-minute response tweaking; e.g. JSON for AJAX """
-        if self.request.is_ajax() and response.status_code == 302:
+        if self.request.headers.get("x-requested-with") == "XMLHttpRequest" and response.status_code == 302:
             if self.ajax_catch_redirects:
                 return http.HttpResponse(
                     json.dumps(

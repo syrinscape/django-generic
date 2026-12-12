@@ -2,15 +2,15 @@ import django
 
 from django import forms
 from django import http
-from django.conf.urls import url
+from django.urls import re_path as url
 from django.contrib import admin
 from django.contrib.admin import helpers
 from django.core.exceptions import ValidationError
 from django.urls import reverse
 from django.db import models
 from django.template.response import TemplateResponse
-from django.utils.encoding import force_text
-from django.utils.translation import ungettext_lazy, ugettext_lazy as _
+from django.utils.encoding import force_str
+from django.utils.translation import ngettext_lazy, gettext_lazy as _
 from copy import copy
 
 M2M_REMOVE_PREFIX = 'm2m_remove_'
@@ -163,7 +163,7 @@ class BatchUpdateAdmin(admin.ModelAdmin):
 
             self.message_user(
                 request,
-                ungettext_lazy(
+                ngettext_lazy(
                     u'Updated fields (%(field_list)s) '
                     u'for %(count)d %(verbose_name)s',
                     u'Updated fields (%(field_list)s) '
@@ -172,7 +172,7 @@ class BatchUpdateAdmin(admin.ModelAdmin):
                 ) % {
                     'field_list': u', '.join(
                         [
-                            force_text(
+                            force_str(
                                 self.model._meta.get_field(name).verbose_name
                             )
                             for name in form.fields_to_update

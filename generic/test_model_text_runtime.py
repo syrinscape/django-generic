@@ -23,7 +23,7 @@ if hasattr(django, "setup"):
     django.setup()
 
 from django.db import models
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 
 from generic.mixins import Inheritable
 from generic.user.email_based.models import EmailBasedUser
@@ -38,7 +38,7 @@ class ModelTextTests(unittest.TestCase):
         class Parent(Inheritable):
             _meta = ModelMeta()
 
-        self.assertEqual(force_text(Parent()), "Parent object")
+        self.assertEqual(force_str(Parent()), "Parent object")
 
     def test_email_user_text_is_the_full_name(self):
         class User(EmailBasedUser):
@@ -47,7 +47,7 @@ class ModelTextTests(unittest.TestCase):
 
         user = User(first_name="Ada", last_name="Lovelace")
 
-        self.assertEqual(force_text(user), "Ada Lovelace")
+        self.assertEqual(force_str(user), "Ada Lovelace")
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
 from django import http
 from django.contrib import admin
 from django.template import defaultfilters
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 from ...utils import unicode_csv
 
 class CSVExportAdmin(admin.ModelAdmin):

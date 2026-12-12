@@ -28,7 +28,7 @@ except ImportError:
 from django.template import Node
 from django.template import TemplateSyntaxError
 from django.template.defaultfilters import stringfilter
-from django.utils.encoding import force_text
+from django.utils.encoding import force_str
 from django.utils.html import strip_tags
 from django.utils.safestring import mark_safe
 from urllib.parse import urlparse
@@ -271,7 +271,7 @@ def _chunks(l, n):
 unencoded_ampersands_re = re.compile(r'&(?!(\w+|#\d+);)')
 def fix_ampersands(value):
     """Returns given HTML with all unencoded ampersands encoded correctly."""
-    return unencoded_ampersands_re.sub('&amp;', force_text(value))
+    return unencoded_ampersands_re.sub('&amp;', force_str(value))
 
 
 class UpdateGetNode(template.Node):
@@ -309,7 +309,7 @@ class UpdateGetNode(template.Node):
                     elif is_multiple:
                         GET.setlist(actual_attr, multiple_values)
                     else:
-                        GET[actual_attr] = force_text(actual_val)
+                        GET[actual_attr] = force_str(actual_val)
                 elif op == "+=":
                     if actual_val is None or actual_val == []:
                         if actual_attr in GET:
@@ -320,7 +320,7 @@ class UpdateGetNode(template.Node):
                             GET.getlist(actual_attr) + multiple_values,
                         )
                     else:
-                        GET.appendlist(actual_attr, force_text(actual_val))
+                        GET.appendlist(actual_attr, force_str(actual_val))
                 elif op == "-=":
                     li = GET.getlist(actual_attr)
                     if is_multiple:
@@ -329,7 +329,7 @@ class UpdateGetNode(template.Node):
                                 li.remove(v)
                         GET.setlist(actual_attr, li)
                     else:
-                        actual_val = force_text(actual_val)
+                        actual_val = force_str(actual_val)
                         if actual_val in li:
                             li.remove(actual_val)
                         GET.setlist(actual_attr, li)

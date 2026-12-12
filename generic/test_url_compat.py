@@ -1,4 +1,4 @@
-from django.conf.urls import url
+from django.urls import re_path as url
 from django.http import HttpResponse
 from django.test import SimpleTestCase, override_settings
 from django.urls import reverse
