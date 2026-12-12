@@ -4,9 +4,18 @@ class Inheritable(object):
     def get_leaf_object(self):
         """Returns the model instance object as instance of the outermost leaf class,
         by searching through its related descriptors to find the right model."""
-        for obj in self._meta.get_all_related_objects():
+        for obj in self._meta.get_fields():
+            if not (
+                (obj.one_to_many or obj.one_to_one) and
+                obj.auto_created and
+                not obj.concrete
+            ):
+                continue
             related_model = getattr(obj, 'related_model', obj.model)
-            if related_model != self.__class__ and obj.field.rel.parent_link:
+            if (
+                related_model != self.__class__ and
+                obj.field.remote_field.parent_link
+            ):
                 try:
                     return getattr(self, obj.get_accessor_name()).get_leaf_object()
                 except related_model.DoesNotExist:

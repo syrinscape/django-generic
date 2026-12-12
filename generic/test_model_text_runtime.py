@@ -32,7 +32,7 @@ from generic.user.email_based.models import EmailBasedUser
 class ModelTextTests(unittest.TestCase):
     def test_inheritable_model_preserves_default_model_text(self):
         class ModelMeta(object):
-            def get_all_related_objects(self):
+            def get_fields(self):
                 return []
 
         class Parent(Inheritable):

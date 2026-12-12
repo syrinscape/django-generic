@@ -10,7 +10,12 @@ from django.test.client import RequestFactory
 from django.utils.encoding import force_text
 from . import decorators
 from .admin.mixins.batch import BatchUpdateAdmin
-from .admin.mixins.cooking import BaseCookedIdAdmin, CookedSingletonFix
+from .admin.mixins.cooking import (
+    BaseCookedIdAdmin,
+    CookedIdAdmin,
+    CookedSingletonFix,
+)
+from .admin.widgets import ManyToManyCookedIdWidget
 from .admin.mixins.polymorphic import PolymorphicAdmin
 from .mixins import Inheritable
 
@@ -91,6 +96,25 @@ class CookedIdAdminTests(unittest.TestCase):
 
         self.assertIn('/admin/auth/group/add/', force_text(model_admin.media))
 
+    def test_cooked_relation_uses_the_relation_target(self):
+        class CookedUserAdmin(CookedIdAdmin):
+            cooked_id_fields = ('groups',)
+
+        admin_site = admin.AdminSite(name='admin')
+        admin_site.register(Group)
+        model_admin = CookedUserAdmin(User, admin_site)
+        db_field = User._meta.get_field('groups')
+
+        formfield = model_admin.formfield_for_manytomany(
+            db_field, request_factory.get('/'))
+
+        self.assertIsInstance(formfield.widget, ManyToManyCookedIdWidget)
+        self.assertIs(formfield.widget.rel.model, Group)
+        self.assertIn(
+            'CookedIdField',
+            formfield.widget.render('groups', None),
+        )
+
 
 class BatchUpdateAdminTests(TestCase):
     class GroupBatchUpdateAdmin(BatchUpdateAdmin):
@@ -163,17 +187,23 @@ class BatchUpdateAdminTests(TestCase):
 
 class InheritableTests(unittest.TestCase):
     class RelationField(object):
-        class rel(object):
+        class remote_field(object):
             parent_link = True
 
     class Meta(object):
         def __init__(self, related_objects):
             self.related_objects = related_objects
 
-        def get_all_related_objects(self):
+        def get_fields(self):
             return self.related_objects
 
-    class Relation(object):
+    class ReverseRelation(object):
+        auto_created = True
+        concrete = False
+        one_to_many = False
+        one_to_one = True
+
+    class Relation(ReverseRelation):
         def __init__(self, model, related_model, accessor_name):
             self.model = model
             self.related_model = related_model
@@ -183,7 +213,7 @@ class InheritableTests(unittest.TestCase):
         def get_accessor_name(self):
             return self.accessor_name
 
-    class LegacyRelation(object):
+    class LegacyRelation(ReverseRelation):
         def __init__(self, model, accessor_name):
             self.model = model
             self.field = InheritableTests.RelationField()
